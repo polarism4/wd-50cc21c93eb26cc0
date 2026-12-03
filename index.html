@@ -2,65 +2,178 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Wind-down</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#0b0d12;color:#e8e6e1;font-family:-apple-system,Helvetica,Arial,sans-serif}
-.v{display:none;min-height:100%;padding:24px 20px;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative}
+html,body{margin:0;padding:0;min-height:100%;background:#0e0b08;color:#f4ece1;font-family:-apple-system,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{background:#0e0b08}
+button,input{font-family:inherit}
+.v{display:none;min-height:100vh;padding:18px 20px 26px;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;text-align:center;position:relative;overflow-x:hidden}
 .v.on{display:-webkit-flex;display:flex}
-.big{font-size:72px;font-weight:300;letter-spacing:1px;margin:0}
-.mid{font-size:34px;font-weight:400;margin:8px 0}
-.sub{font-size:17px;color:#8d93a3;margin:6px 0}
-.btn{margin-top:28px;width:100%;max-width:340px;padding:20px;border:0;border-radius:16px;background:#3b6fd4;color:#fff;font-size:22px;font-weight:500}
-.btn.ghost{background:#1a1e29;color:#c9cdd8}
+.top{width:100%;max-width:360px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;z-index:2}
+.clk{font-size:15px;color:#a59785;letter-spacing:.4px}
+.iconbtn{background:none;border:0;color:#a59785;font-size:22px;padding:6px 8px;line-height:1}
+.tinybtn{background:none;border:1px solid #2d231a;border-radius:999px;color:#a59785;font-size:13px;padding:6px 12px}
+.midwrap{width:100%;max-width:360px;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;margin:10px 0}
+.orb{width:116px;height:116px;border-radius:58px;background:-webkit-radial-gradient(circle,#ffe4b5 0%,#e6a15c 48%,rgba(230,161,92,0.08) 76%,rgba(14,11,8,0) 100%);background:radial-gradient(circle,#ffe4b5 0%,#e6a15c 48%,rgba(230,161,92,0.08) 76%,rgba(14,11,8,0) 100%);box-shadow:0 0 42px rgba(230,161,92,0.38);margin:6px auto 12px;-webkit-transition:opacity .35s ease;transition:opacity .35s ease}
+.orb.big{width:154px;height:154px;border-radius:77px;margin:10px auto 10px;box-shadow:0 0 58px rgba(230,161,92,0.45);cursor:pointer}
+.orb.late{background:-webkit-radial-gradient(circle,#ffd2bd 0%,#d97a54 48%,rgba(217,122,84,0.08) 76%,rgba(14,11,8,0) 100%);background:radial-gradient(circle,#ffd2bd 0%,#d97a54 48%,rgba(217,122,84,0.08) 76%,rgba(14,11,8,0) 100%);box-shadow:0 0 40px rgba(217,122,84,0.34)}
+.orb.off{background:-webkit-radial-gradient(circle,#d8cfc2 0%,#7a6e5f 45%,rgba(122,110,95,0.06) 76%,rgba(14,11,8,0) 100%);background:radial-gradient(circle,#d8cfc2 0%,#7a6e5f 45%,rgba(122,110,95,0.06) 76%,rgba(14,11,8,0) 100%);box-shadow:0 0 28px rgba(165,151,133,0.18)}
+.orb.breathe{-webkit-animation:br 8s ease-in-out infinite;animation:br 8s ease-in-out infinite}
+@-webkit-keyframes br{0%,100%{-webkit-transform:scale(.76)}50%{-webkit-transform:scale(1.06)}}
+@keyframes br{0%,100%{transform:scale(.76)}50%{transform:scale(1.06)}}
+.sanc-dim .orb.big{opacity:.48;box-shadow:0 0 26px rgba(230,161,92,0.22)}
+.sanc-dark{background:#070504}
+.sanc-dark .orb.big{opacity:.18;box-shadow:0 0 14px rgba(230,161,92,0.12)}
+.bank{font-size:48px;font-weight:300;letter-spacing:.5px;margin:2px 0 4px;color:#f4ece1}
+.bank.late{color:#d97a54}
+.bank.off{font-size:36px;color:#d6c9b8}
+.sub{font-size:15px;color:#a59785;margin:3px 0;line-height:1.35}
+.sub.warm{color:#e6a15c}
+.sub.warm-late{color:#d97a54;font-weight:500}
+.latepill{display:inline-block;padding:6px 14px;border-radius:999px;background:rgba(217,122,84,0.16);border:1px solid #d97a54;color:#ff9e78;font-size:16px;font-weight:600;letter-spacing:.3px;margin:2px 0 6px}
+.cd{font-size:15px;color:#c9b8a3;margin:8px 0 0}
+.barwrap{width:100%;max-width:260px;height:6px;border-radius:3px;background:#211a14;margin:12px auto 0;overflow:hidden}
+.barfill{height:100%;width:100%;background:#e6a15c;border-radius:3px;-webkit-transition:width .5s linear;transition:width .5s linear}
+.barfill.late{background:#d97a54}
+.cta{width:100%;max-width:340px;margin:14px 0 8px}
+.btn{width:100%;padding:18px 16px;border:0;border-radius:16px;background:#e6a15c;color:#1b120a;font-size:20px;font-weight:600;letter-spacing:.2px}
+.btn:active{opacity:.85}
+.btn.soft{background:#231b14;color:#f4ece1;border:1px solid #3a2d21;font-weight:500}
+.btn.ghost{background:#18130e;color:#a59785;border:1px solid #2b221a;font-size:16px;padding:13px 16px;margin-top:10px;font-weight:500}
 .btn:disabled{opacity:.5}
-.gear{position:absolute;top:14px;right:16px;background:none;border:0;color:#6b7183;font-size:28px;padding:8px}
-.inp{width:100%;max-width:340px;margin-top:10px;padding:14px;border-radius:12px;border:1px solid #2a3040;background:#141824;color:#e8e6e1;font-size:18px}
-.dots{position:absolute;top:22px;left:0;right:0;font-size:14px;color:#6b7183}
-.cd{font-size:20px;color:#8d93a3;margin-top:18px;font-variant-numeric:tabular-nums}
-.circle{width:160px;height:160px;border-radius:80px;background:#27407a;margin:24px auto 8px;-webkit-animation:br 8s ease-in-out infinite;animation:br 8s ease-in-out infinite}
-@-webkit-keyframes br{0%,100%{-webkit-transform:scale(.55)}50%{-webkit-transform:scale(1)}}
-@keyframes br{0%,100%{transform:scale(.55)}50%{transform:scale(1)}}
-.row{display:-webkit-flex;display:flex;width:100%;max-width:340px;align-items:center;justify-content:space-between;margin:6px 0;font-size:18px}
-.row input{width:130px;padding:10px;border-radius:10px;border:1px solid #2a3040;background:#141824;color:#e8e6e1;font-size:18px}
-#toast{position:fixed;bottom:24px;left:0;right:0;text-align:center;color:#8dd6a0;font-size:16px}
+.pillrow{display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-top:10px}
+.pill{background:#19130e;border:1px solid #31261c;color:#c9b8a3;border-radius:999px;padding:8px 14px;font-size:14px;margin:4px}
+.pill.on{background:#342416;border-color:#e6a15c;color:#f4ece1}
+.pill:disabled{opacity:.6}
+.stripwrap{width:100%;max-width:340px;padding-top:10px;border-top:1px solid #1f1812}
+.strip{display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;-webkit-align-items:center;align-items:center;margin:0 auto 6px;max-width:310px}
+.dot{width:14px;height:14px;border-radius:7px;background:#261e17;border:1px solid #352a20}
+.dot.ok{background:#e6a15c;border-color:#f2be84;box-shadow:0 0 8px rgba(230,161,92,0.55)}
+.dot.off{background:transparent;border:2px solid #8a7b68}
+.dot.late{background:#473528;border-color:#694d3a}
+.dot.today{-webkit-animation:pulse 2.2s ease-in-out infinite;animation:pulse 2.2s ease-in-out infinite;border-color:#e6a15c}
+@-webkit-keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(230,161,92,0.45)}50%{box-shadow:0 0 0 4px rgba(230,161,92,0.12)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(230,161,92,0.45)}50%{box-shadow:0 0 0 4px rgba(230,161,92,0.12)}}
+.card{width:100%;max-width:340px;background:#16110c;border:1px solid #2b2118;border-radius:16px;padding:12px 14px;margin-top:10px}
+.seg{display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;margin-bottom:10px}
+.segbtn{-webkit-flex:1;flex:1;padding:10px 6px;border-radius:10px;border:1px solid #2d231a;background:#1d1610;color:#a59785;font-size:15px;margin:0 3px}
+.segbtn.on{background:#382617;border-color:#e6a15c;color:#f4ece1;font-weight:600}
+.volrow{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between}
+.volbtn{width:48px;height:38px;border-radius:10px;border:1px solid #2d231a;background:#1d1610;color:#f4ece1;font-size:20px;line-height:1}
+.voltxt{font-size:14px;color:#a59785}
+.drawer{display:none;width:100%;max-width:340px;background:#16110c;border:1px solid #2b2118;border-radius:16px;padding:12px;margin-top:10px;text-align:left}
+.drawer.on{display:block}
+.tags{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-bottom:8px}
+.tag{background:#1f1812;border:1px solid #33271d;color:#c9b8a3;border-radius:999px;padding:6px 12px;font-size:13px;margin:3px 6px 3px 0}
+.tag.on{background:#e6a15c;border-color:#e6a15c;color:#1b120a;font-weight:600}
+.inp{width:100%;padding:12px;border-radius:10px;border:1px solid #31261c;background:#0e0b08;color:#f4ece1;font-size:16px}
+.bcue{font-size:16px;color:#e6a15c;height:22px;margin:2px 0 4px}
+.donev{background:#070504;-webkit-justify-content:center;justify-content:center}
+.dtitle{font-size:34px;font-weight:400;margin:0 0 8px;color:#f4ece1}
+.rows{width:100%;max-width:340px;margin:12px 0}
+.row{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;margin:7px 0;font-size:17px}
+.row .dname{width:46px;text-align:left;color:#d6c9b8}
+.row input{width:128px;padding:9px 10px;border-radius:10px;border:1px solid #31261c;background:#17120d;color:#f4ece1;font-size:17px}
+.row input:disabled{opacity:.35}
+.offbtn{padding:9px 14px;border-radius:10px;border:1px solid #31261c;background:#17120d;color:#a59785;font-size:15px}
+.offbtn.on{background:#382617;border-color:#e6a15c;color:#f4ece1;font-weight:600}
+#toast{position:fixed;bottom:16px;left:16px;right:16px;text-align:center;color:#e6a15c;font-size:14px;pointer-events:none;z-index:20}
 </style>
 </head>
 <body>
 
 <div id="home" class="v">
-  <button class="gear" id="gearBtn" aria-label="Settings">&#9881;</button>
-  <p class="sub" id="hDay"></p>
-  <p class="big" id="hBed"></p>
-  <p class="sub">bedtime tonight</p>
-  <p class="cd" id="hCd"></p>
-  <button class="btn" id="hBtn"></button>
-  <p class="sub" id="hStreak"></p>
+  <div class="top">
+    <span class="clk" id="hClock"></span>
+    <button class="iconbtn" id="gearBtn" aria-label="Settings">&#9881;</button>
+  </div>
+
+  <div class="midwrap">
+    <div class="orb" id="hOrb"></div>
+    <div class="latepill" id="hLate" style="display:none"></div>
+    <p class="bank" id="hBank">8h 00m</p>
+    <p class="sub" id="hSub"></p>
+    <p class="cd" id="hCd"></p>
+    <div class="barwrap" id="hBarWrap"><div class="barfill" id="hBar"></div></div>
+  </div>
+
+  <div class="cta">
+    <button class="btn" id="hBtn">Take to bed</button>
+    <div class="pillrow" id="hArmRow">
+      <button class="pill" id="hArmBtn">Arm T-30 chime</button>
+    </div>
+  </div>
+
+  <div class="stripwrap">
+    <div class="strip" id="hStrip"></div>
+    <p class="sub" id="hStreak"></p>
+  </div>
 </div>
 
-<div id="run" class="v">
-  <div class="dots" id="rDots"></div>
-  <p class="mid" id="rName"></p>
-  <p class="sub" id="rHint"></p>
-  <div id="rBody"></div>
-  <p class="cd" id="rCd"></p>
-  <button class="btn" id="rBtn">Done</button>
+<div id="sanc" class="v">
+  <div class="top">
+    <button class="tinybtn" id="sancBack">Home</button>
+    <span class="clk" id="sClock"></span>
+    <span class="clk" id="sDimLbl">Warm</span>
+  </div>
+
+  <div class="midwrap">
+    <div class="orb big" id="sOrb" title="Tap to dim"></div>
+    <p class="bcue" id="sCue">Tap orb to dim</p>
+    <p class="sub" id="sBank"></p>
+
+    <div class="card">
+      <div class="seg">
+        <button class="segbtn" id="sndBrown">Brown</button>
+        <button class="segbtn" id="sndRain">Rain</button>
+        <button class="segbtn" id="sndOff">Off</button>
+      </div>
+      <div class="volrow">
+        <button class="volbtn" id="volDn">-</button>
+        <span class="voltxt" id="volTxt">Volume 45%</span>
+        <button class="volbtn" id="volUp">+</button>
+      </div>
+    </div>
+
+    <div class="pillrow">
+      <button class="pill" id="bToggle">Breathe</button>
+      <button class="pill" id="nToggle">Quick note</button>
+    </div>
+
+    <div class="drawer" id="nDrawer">
+      <div class="tags" id="nTags"></div>
+      <input class="inp" id="nInput" type="text" placeholder="Tomorrow's 1 thing (optional)">
+    </div>
+  </div>
+
+  <div class="cta">
+    <button class="btn" id="sOutBtn">Lights out</button>
+  </div>
 </div>
 
-<div id="done" class="v">
-  <p class="mid" id="dTitle"></p>
-  <p class="sub" id="dSub"></p>
-  <p class="sub">Good night.</p>
+<div id="done" class="v donev">
+  <p class="dtitle" id="dTitle"></p>
+  <p class="sub warm" id="dSub"></p>
+  <p class="sub" id="dFade"></p>
+  <div class="pillrow" style="margin-top:20px">
+    <button class="pill" id="dStopSnd">Stop sound</button>
+    <button class="pill" id="dBack">Back</button>
+  </div>
 </div>
 
 <div id="set" class="v">
-  <p class="mid">Bedtimes</p>
-  <div id="sRows"></div>
-  <button class="btn" id="sSave">Save</button>
-  <button class="btn ghost" id="sBack">Back</button>
+  <div class="top">
+    <span class="clk">Schedule &amp; Night shift</span>
+    <button class="tinybtn" id="sBack">Back</button>
+  </div>
+  <div class="rows" id="sRows"></div>
+  <div class="cta">
+    <button class="btn" id="sSave">Save</button>
+  </div>
 </div>
 
 <div id="toast"></div>
@@ -70,231 +183,764 @@ html,body{margin:0;height:100%;background:#0b0d12;color:#e8e6e1;font-family:-app
   var KEY = 'wd1';
   var DAYN = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   var ORDER = [1,2,3,4,5,6,0];
-  var STEPS = [
-    {t:30, n:'Tomorrow top 3', h:'Write the 3 things that matter. Then let them go.', k:'top3'},
-    {t:25, n:'One good thing', h:'What went well today?', k:'good'},
-    {t:20, n:'Phone out, DND on', h:'Charge it outside the bedroom.'},
-    {t:15, n:'Lights low, sleep sound', h:'Dim the room. Start the sound.'},
-    {t:10, n:'Breathe 5 min', h:'In 4 seconds, out 4 seconds.', k:'breath'},
-    {t:5,  n:'Get into bed', h:'Nothing left to do tonight.'},
-    {t:0,  n:'Lights out', h:'Tap when the light is off.', k:'out'}
-  ];
+  var TAGS = ['Calm','Good','Tired','Busy'];
+  var DIM_LABELS = ['Warm','Dim','Darkest'];
+  var FADE_SEC = 1800;
 
   function $(id) { return document.getElementById(id); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
   var S;
+  function defaultState() {
+    return {
+      bt: ['23:00','23:00','23:00','23:00','23:00','23:00','23:00'],
+      off: [false,false,false,false,false,true,false],
+      hist: {},
+      notes: {},
+      snd: 'brown',
+      vol: 0.45,
+      streak: 0,
+      last: '',
+      lastOut: '',
+      onTime: false
+    };
+  }
+
   function load() {
-    var d = {bt: ['23:00','23:00','23:00','23:00','23:00','23:00','23:00'], streak: 0, last: '', lastOut: '', onTime: false, started: '', notes: {}};
+    var d = defaultState();
     try {
       var raw = localStorage.getItem(KEY);
       if (raw) {
         var p = JSON.parse(raw);
-        for (var k in d) { if (p[k] !== undefined) { d[k] = p[k]; } }
+        if (p && typeof p === 'object') {
+          if (p.bt && p.bt.length === 7) { d.bt = p.bt; }
+          if (p.off && p.off.length === 7) { d.off = p.off; }
+          if (p.hist && typeof p.hist === 'object') { d.hist = p.hist; }
+          if (p.notes && typeof p.notes === 'object') { d.notes = p.notes; }
+          if (p.snd === 'brown' || p.snd === 'rain' || p.snd === 'off') { d.snd = p.snd; }
+          if (typeof p.vol === 'number' && p.vol >= 0.1 && p.vol <= 1) { d.vol = p.vol; }
+          if (typeof p.streak === 'number') { d.streak = p.streak; }
+          if (typeof p.last === 'string') { d.last = p.last; }
+          if (typeof p.lastOut === 'string') { d.lastOut = p.lastOut; }
+          if (typeof p.onTime === 'boolean') { d.onTime = p.onTime; }
+          if (p.lastOut && !d.hist[p.lastOut]) {
+            d.hist[p.lastOut] = p.onTime ? 'ok' : 'late';
+          }
+        }
       }
     } catch (e) {}
     return d;
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  }
+
   S = load();
 
-  function dateKey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function dateKey(d) {
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+
   function bedInfo() {
-    var base = new Date(Date.now() - 4 * 3600000);
+    var nowMs = Date.now();
+    var base = new Date(nowMs - 4 * 3600000);
     var wd = base.getDay();
     var parts = (S.bt[wd] || '23:00').split(':');
-    var ms = new Date(base.getFullYear(), base.getMonth(), base.getDate(), parseInt(parts[0], 10), parseInt(parts[1], 10), 0).getTime();
-    var prev = new Date(base.getFullYear(), base.getMonth(), base.getDate() - 1);
-    return {key: dateKey(base), prevKey: dateKey(prev), wd: wd, ms: ms, hhmm: pad(parseInt(parts[0], 10)) + ':' + pad(parseInt(parts[1], 10))};
+    var hh = parseInt(parts[0], 10);
+    var mm = parseInt(parts[1], 10);
+    if (isNaN(hh)) { hh = 23; }
+    if (isNaN(mm)) { mm = 0; }
+    var ms = new Date(base.getFullYear(), base.getMonth(), base.getDate(), hh, mm, 0).getTime();
+    var wakeD = new Date(ms + 8 * 3600000);
+    return {
+      key: dateKey(base),
+      base: base,
+      wd: wd,
+      ms: ms,
+      wakeMs: ms + 8 * 3600000,
+      hhmm: pad(hh) + ':' + pad(mm),
+      wakeHhmm: pad(wakeD.getHours()) + ':' + pad(wakeD.getMinutes()),
+      isOff: !!S.off[wd]
+    };
   }
+
+  function fmtDur(min) {
+    if (min < 0) { min = 0; }
+    var h = Math.floor(min / 60);
+    var m = min % 60;
+    return h + 'h ' + pad(m) + 'm';
+  }
+
   function fmtCd(sec) {
     if (sec < 0) { sec = 0; }
-    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    var h = Math.floor(sec / 3600);
+    var m = Math.floor((sec % 3600) / 60);
+    var s = sec % 60;
     return (h > 0 ? h + ':' + pad(m) : m) + ':' + pad(s);
   }
-  function shownStreak(b) { return (S.last === b.key || S.last === b.prevKey) ? S.streak : 0; }
 
-  var view = 'home', armed = false, manual = 0, shown = -1, ctx = null, breathStart = 0;
+  function dayStatus(d) {
+    var k = dateKey(d);
+    if (S.hist[k]) { return S.hist[k]; }
+    if (S.off[d.getDay()]) { return 'off'; }
+    return 'none';
+  }
+
+  function calcStreak(b) {
+    var streak = 0;
+    var todaySt = S.hist[b.key];
+    var startOffset = (todaySt === 'ok') ? 0 : 1;
+    if (todaySt === 'late') { return 0; }
+    for (var i = startOffset; i < 60; i++) {
+      var d = new Date(b.base.getFullYear(), b.base.getMonth(), b.base.getDate() - i);
+      var st = dayStatus(d);
+      if (st === 'ok') { streak++; }
+      else if (st === 'off') { continue; }
+      else { break; }
+    }
+    return streak;
+  }
+
+  var view = 'home';
+  var armed = false;
+  var armFired = false;
+  var dimLevel = 0;
+  var breathing = false;
+  var breathStart = 0;
+  var noteOpen = false;
+
+  // Web Audio state
+  var ctx = null;
+  var masterGain = null;
+  var srcNode = null;
+  var filterNode = null;
+  var hpNode = null;
+  var activeSound = 'off';
+  var fadeEndMs = 0;
+  var fadeTotalMs = 0;
+  var brownBuf = null;
+  var rainBuf = null;
 
   function show(v) {
-    var ids = ['home','run','done','set'];
-    for (var i = 0; i < ids.length; i++) { $(ids[i]).className = 'v' + (ids[i] === v ? ' on' : ''); }
+    var ids = ['home','sanc','done','set'];
+    for (var i = 0; i < ids.length; i++) {
+      var el = $(ids[i]);
+      var cls = (ids[i] === 'done') ? 'v donev' : 'v';
+      if (ids[i] === v) { cls += ' on'; }
+      if (ids[i] === 'sanc') {
+        if (dimLevel === 1) { cls += ' sanc-dim'; }
+        else if (dimLevel === 2) { cls += ' sanc-dark'; }
+      }
+      el.className = cls;
+    }
     view = v;
   }
-  function toast(t) { $('toast').textContent = t; setTimeout(function () { $('toast').textContent = ''; }, 3000); }
 
-  function unlock() {
+  var toastTimer = null;
+  function toast(t) {
+    $('toast').textContent = t;
+    if (toastTimer) { clearTimeout(toastTimer); }
+    toastTimer = setTimeout(function () { $('toast').textContent = ''; }, 3200);
+  }
+
+  function unlockAudio() {
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!ctx && AC) { ctx = new AC(); }
       if (ctx && ctx.resume) { ctx.resume(); }
     } catch (e) {}
   }
+
   function chime() {
     try {
       if (!ctx) { return; }
-      var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
-      o.type = 'sine'; o.frequency.value = 528;
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.4, t + 0.05);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(t); o.stop(t + 1.7);
+      var t = ctx.currentTime;
+      var freqs = [396, 594];
+      for (var i = 0; i < freqs.length; i++) {
+        var o = ctx.createOscillator();
+        var g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.value = freqs[i];
+        var t0 = t + i * 0.14;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(i === 0 ? 0.22 : 0.14, t0 + 0.06);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.8);
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.start(t0);
+        o.stop(t0 + 1.9);
+      }
     } catch (e) {}
   }
 
-  function renderHome() {
-    var b = bedInfo();
-    $('hDay').textContent = DAYN[b.wd];
-    $('hBed').textContent = b.hhmm;
-    var left = (b.ms - Date.now()) / 60000;
-    var btn = $('hBtn');
-    btn.disabled = false;
-    if (S.lastOut === b.key) {
-      $('hCd').textContent = 'Done tonight';
-      btn.style.display = 'none';
-    } else {
-      btn.style.display = '';
-      if (left <= 30) { btn.textContent = 'Start now'; }
-      else if (armed) { btn.textContent = 'Armed'; btn.disabled = true; }
-      else { btn.textContent = 'Arm for tonight'; }
+  function crossfadeLoop(buf, fadeSamples) {
+    var d = buf.getChannelData(0);
+    var len = d.length;
+    for (var i = 0; i < fadeSamples; i++) {
+      var w = i / fadeSamples;
+      d[i] = d[i] * w + d[len - fadeSamples + i] * (1 - w);
     }
-    var st = shownStreak(b);
-    $('hStreak').textContent = st > 0 ? 'Streak: ' + st + (st === 1 ? ' night' : ' nights') : 'No streak yet';
   }
 
-  function startRun() {
+  function makeBrownBuffer() {
+    var sr = ctx.sampleRate || 44100;
+    var len = sr * 4;
+    var buf = ctx.createBuffer(1, len, sr);
+    var out = buf.getChannelData(0);
+    var last = 0;
+    var i;
+    for (i = 0; i < len; i++) {
+      var white = Math.random() * 2 - 1;
+      last = (last + 0.02 * white) / 1.02;
+      out[i] = last * 3.2;
+    }
+    crossfadeLoop(buf, Math.floor(sr * 0.15));
+    return buf;
+  }
+
+  function makeRainBuffer() {
+    var sr = ctx.sampleRate || 44100;
+    var len = sr * 4;
+    var buf = ctx.createBuffer(1, len, sr);
+    var out = buf.getChannelData(0);
+    var b0 = 0, b1 = 0, b2 = 0;
+    for (var i = 0; i < len; i++) {
+      var w = Math.random() * 2 - 1;
+      b0 = 0.997 * b0 + w * 0.029;
+      b1 = 0.985 * b1 + w * 0.032;
+      b2 = 0.950 * b2 + w * 0.048;
+      out[i] = (b0 + b1 + b2 + w * 0.06) * 0.65;
+    }
+    crossfadeLoop(buf, Math.floor(sr * 0.15));
+    return buf;
+  }
+
+  function stopSound() {
+    fadeEndMs = 0;
+    fadeTotalMs = 0;
+    activeSound = 'off';
+    try {
+      if (srcNode) { srcNode.stop(); srcNode.disconnect(); }
+      if (hpNode) { hpNode.disconnect(); }
+      if (filterNode) { filterNode.disconnect(); }
+      if (masterGain) { masterGain.disconnect(); }
+    } catch (e) {}
+    srcNode = null;
+    hpNode = null;
+    filterNode = null;
+    masterGain = null;
+  }
+
+  function startSound(kind) {
+    stopSound();
+    if (kind === 'off') { return; }
+    unlockAudio();
+    if (!ctx) { return; }
+    try {
+      if (kind === 'brown' && !brownBuf) { brownBuf = makeBrownBuffer(); }
+      if (kind === 'rain' && !rainBuf) { rainBuf = makeRainBuffer(); }
+      var src = ctx.createBufferSource();
+      src.buffer = (kind === 'brown') ? brownBuf : rainBuf;
+      src.loop = true;
+
+      var lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = (kind === 'brown') ? 320 : 1100;
+
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.001, ctx.currentTime);
+      g.gain.linearRampToValueAtTime(S.vol * 0.5, ctx.currentTime + 0.6);
+
+      if (kind === 'rain') {
+        var hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 180;
+        src.connect(hp);
+        hp.connect(lp);
+        hpNode = hp;
+      } else {
+        src.connect(lp);
+      }
+      lp.connect(g);
+      g.connect(ctx.destination);
+      src.start(0);
+
+      srcNode = src;
+      filterNode = lp;
+      masterGain = g;
+      activeSound = kind;
+    } catch (e) {}
+  }
+
+  function applyVolume() {
+    $('volTxt').textContent = 'Volume ' + Math.round(S.vol * 100) + '%';
+    if (masterGain && ctx && fadeEndMs === 0) {
+      try {
+        masterGain.gain.setValueAtTime(S.vol * 0.5, ctx.currentTime);
+      } catch (e) {}
+    }
+  }
+
+  function beginFadeOut() {
+    if (!srcNode || !masterGain || !ctx || activeSound === 'off') { return; }
+    fadeTotalMs = FADE_SEC * 1000;
+    fadeEndMs = Date.now() + fadeTotalMs;
+  }
+
+  function tickFade() {
+    if (!fadeEndMs || !masterGain || !ctx) { return; }
+    var rem = fadeEndMs - Date.now();
+    if (rem <= 0) {
+      stopSound();
+      if (view === 'done') { renderDone(); }
+      return;
+    }
+    var ratio = rem / fadeTotalMs;
+    try {
+      masterGain.gain.setValueAtTime(S.vol * 0.5 * ratio, ctx.currentTime);
+    } catch (e) {}
+  }
+
+  function renderStrip(b) {
+    var html = '';
+    var onTimeCount = 0;
+    for (var i = 13; i >= 0; i--) {
+      var d = new Date(b.base.getFullYear(), b.base.getMonth(), b.base.getDate() - i);
+      var k = dateKey(d);
+      var st = S.hist[k];
+      if (!st && S.off[d.getDay()]) { st = 'off'; }
+      if (st === 'ok') { onTimeCount++; }
+      var cls = 'dot';
+      if (st === 'ok') { cls += ' ok'; }
+      else if (st === 'off') { cls += ' off'; }
+      else if (st === 'late') { cls += ' late'; }
+      if (i === 0) { cls += ' today'; }
+      html += '<span class="' + cls + '"></span>';
+    }
+    $('hStrip').innerHTML = html;
+    var streak = calcStreak(b);
+    S.streak = streak;
+    var sTxt = streak > 0 ? 'Streak: ' + streak + (streak === 1 ? ' night' : ' nights') : 'No streak yet';
+    $('hStreak').textContent = sTxt + ' \u00b7 ' + onTimeCount + '/14 on time';
+  }
+
+  function renderHome() {
+    var nowD = new Date();
+    var nowMs = nowD.getTime();
     var b = bedInfo();
-    S.started = b.key; save();
-    manual = 0; shown = -1;
-    show('run');
-    tick();
+    $('hClock').textContent = DAYN[b.wd] + ' \u00b7 ' + pad(nowD.getHours()) + ':' + pad(nowD.getMinutes());
+
+    var todaySt = S.hist[b.key];
+    var leftMin = (b.ms - nowMs) / 60000;
+    var orb = $('hOrb');
+    var lateEl = $('hLate');
+    var bank = $('hBank');
+    var bar = $('hBar');
+    var barWrap = $('hBarWrap');
+    var btn = $('hBtn');
+    var armRow = $('hArmRow');
+    var armBtn = $('hArmBtn');
+
+    if (b.isOff) {
+      lateEl.style.display = 'none';
+      orb.className = 'orb off';
+      bank.className = 'bank off';
+      bank.textContent = 'Night shift';
+      $('hSub').textContent = 'Off-duty night \u00b7 Streak protected';
+      $('hCd').textContent = 'Rest well when you get off';
+      barWrap.style.display = 'none';
+      btn.className = 'btn soft';
+      btn.textContent = 'Open lamp & sound';
+      armRow.style.display = 'none';
+    } else if (todaySt === 'ok' || todaySt === 'late') {
+      lateEl.style.display = 'none';
+      orb.className = 'orb off';
+      bank.className = 'bank off';
+      bank.textContent = 'Done tonight';
+      $('hSub').textContent = (todaySt === 'ok' ? 'On time' : 'Logged late') + ' \u00b7 Wake ' + b.wakeHhmm;
+      $('hCd').textContent = 'Rest easy';
+      barWrap.style.display = 'none';
+      btn.className = 'btn soft';
+      btn.textContent = 'Open lamp & sound';
+      armRow.style.display = 'none';
+    } else {
+      barWrap.style.display = '';
+      if (nowMs <= b.ms) {
+        lateEl.style.display = 'none';
+        orb.className = 'orb';
+        bank.className = 'bank';
+        bank.textContent = '8h 00m';
+        $('hSub').textContent = 'sleep protected \u00b7 head up by ' + b.hhmm;
+        var toStartSec = Math.round((b.ms - 30 * 60000 - nowMs) / 1000);
+        var toBedSec = Math.round((b.ms - nowMs) / 1000);
+        $('hCd').textContent = leftMin > 30 ? 'Wind-down in ' + fmtCd(toStartSec) : 'Bedtime in ' + fmtCd(toBedSec);
+        bar.className = 'barfill';
+        bar.style.width = '100%';
+      } else {
+        var pastSec = Math.max(1, Math.floor((nowMs - b.ms) / 1000));
+        var pastMin = Math.floor(pastSec / 60);
+        var remMin = Math.max(0, Math.round((b.wakeMs - nowMs) / 60000));
+        var pct = Math.max(0, Math.min(100, (remMin / 480) * 100));
+        var lateTxt;
+        if (pastMin >= 60) {
+          lateTxt = 'Late by ' + Math.floor(pastMin / 60) + 'h ' + pad(pastMin % 60) + 'm';
+        } else {
+          lateTxt = 'Late by ' + pastMin + 'm ' + pad(pastSec % 60) + 's';
+        }
+        lateEl.textContent = lateTxt;
+        lateEl.style.display = '';
+        orb.className = 'orb late';
+        bank.className = 'bank late';
+        bank.textContent = fmtDur(remMin);
+        $('hSub').textContent = 'sleep left before ' + b.wakeHhmm + ' wake';
+        if (pastSec <= 900) {
+          $('hCd').textContent = 'Streak grace left: ' + fmtCd(900 - pastSec);
+        } else {
+          $('hCd').textContent = 'Over 15m grace \u00b7 grab phone & rest';
+        }
+        bar.className = 'barfill late';
+        bar.style.width = pct.toFixed(1) + '%';
+      }
+
+      btn.className = 'btn';
+      btn.textContent = 'Take to bed';
+
+      if (leftMin > 30) {
+        armRow.style.display = '';
+        if (armed) {
+          var t30 = new Date(b.ms - 30 * 60000);
+          armBtn.textContent = 'Armed for ' + pad(t30.getHours()) + ':' + pad(t30.getMinutes());
+          armBtn.className = 'pill on';
+          armBtn.disabled = true;
+        } else {
+          armBtn.textContent = 'Arm T-30 chime';
+          armBtn.className = 'pill';
+          armBtn.disabled = false;
+        }
+      } else {
+        armRow.style.display = 'none';
+      }
+    }
+
+    renderStrip(b);
   }
 
-  function autoIdx(left) {
-    var idx = 0;
-    for (var i = 0; i < STEPS.length; i++) { if (left <= STEPS[i].t) { idx = i; } }
-    return idx;
-  }
-
-  function note(b) {
-    if (!S.notes[b.key]) { S.notes[b.key] = {top3: ['','',''], good: ''}; }
+  function noteFor(b) {
+    if (!S.notes[b.key] || typeof S.notes[b.key] !== 'object') {
+      S.notes[b.key] = {one: '', tag: ''};
+    }
+    if (typeof S.notes[b.key].one !== 'string') { S.notes[b.key].one = ''; }
+    if (typeof S.notes[b.key].tag !== 'string') { S.notes[b.key].tag = ''; }
     return S.notes[b.key];
   }
 
-  function renderStep() {
-    var s = STEPS[shown], b = bedInfo(), body = $('rBody'), dots = '';
-    for (var i = 0; i < STEPS.length; i++) { dots += (i === shown ? '\u25CF ' : '\u25CB '); }
-    $('rDots').textContent = dots;
-    $('rName').textContent = s.n;
-    $('rHint').textContent = s.h;
-    body.innerHTML = '';
-    var nt = note(b), i2;
-    if (s.k === 'top3') {
-      for (i2 = 0; i2 < 3; i2++) {
-        (function (j) {
-          var el = document.createElement('input');
-          el.className = 'inp'; el.type = 'text'; el.placeholder = (j + 1) + '.';
-          el.value = nt.top3[j] || '';
-          el.oninput = function () { nt.top3[j] = el.value; save(); };
-          body.appendChild(el);
-        })(i2);
-      }
-    } else if (s.k === 'good') {
-      var g = document.createElement('input');
-      g.className = 'inp'; g.type = 'text'; g.placeholder = 'One good thing';
-      g.value = nt.good || '';
-      g.oninput = function () { nt.good = g.value; save(); };
-      body.appendChild(g);
-    } else if (s.k === 'breath') {
-      breathStart = Date.now();
-      body.innerHTML = '<div class="circle"></div><p class="sub" id="bLbl">In</p>';
-    }
-    $('rBtn').textContent = s.k === 'out' ? 'Lights out' : 'Done';
+  function renderSoundSeg() {
+    $('sndBrown').className = 'segbtn' + (S.snd === 'brown' ? ' on' : '');
+    $('sndRain').className = 'segbtn' + (S.snd === 'rain' ? ' on' : '');
+    $('sndOff').className = 'segbtn' + (S.snd === 'off' ? ' on' : '');
+    applyVolume();
   }
 
-  function finish() {
-    var b = bedInfo();
-    var diff = Math.round((Date.now() - b.ms) / 60000);
-    var ok = diff <= 15;
-    if (ok) {
-      S.streak = (S.last === b.prevKey) ? S.streak + 1 : 1;
-      S.last = b.key;
-    } else {
-      S.streak = 0;
+  function renderTags(b) {
+    var nt = noteFor(b);
+    var html = '';
+    for (var i = 0; i < TAGS.length; i++) {
+      var t = TAGS[i];
+      html += '<button class="tag' + (nt.tag === t ? ' on' : '') + '" data-tag="' + t + '">' + t + '</button>';
     }
-    S.lastOut = b.key; S.onTime = ok; save();
-    $('dTitle').textContent = ok ? 'On time' : 'Late by ' + diff + ' min';
-    $('dSub').textContent = ok ? 'Streak: ' + S.streak + (S.streak === 1 ? ' night' : ' nights') : 'Streak reset. Tomorrow is a new start.';
+    $('nTags').innerHTML = html;
+    var btns = $('nTags').getElementsByTagName('button');
+    for (var j = 0; j < btns.length; j++) {
+      (function (btn) {
+        btn.onclick = function () {
+          var tg = btn.getAttribute('data-tag');
+          nt.tag = (nt.tag === tg) ? '' : tg;
+          save();
+          renderTags(bedInfo());
+        };
+      })(btns[j]);
+    }
+    $('nInput').value = nt.one;
+  }
+
+  function renderSanc() {
+    var nowD = new Date();
+    var nowMs = nowD.getTime();
+    var b = bedInfo();
+    $('sClock').textContent = pad(nowD.getHours()) + ':' + pad(nowD.getMinutes());
+    $('sDimLbl').textContent = DIM_LABELS[dimLevel];
+
+    if (b.isOff) {
+      $('sBank').className = 'sub';
+      $('sBank').textContent = 'Night shift \u00b7 Lamp & sound';
+      $('sOutBtn').textContent = 'Rest & fade sound';
+    } else {
+      if (nowMs <= b.ms) {
+        $('sBank').className = 'sub';
+        $('sBank').textContent = '8h 00m sleep \u00b7 Wake ' + b.wakeHhmm;
+      } else {
+        var pastM = Math.floor((nowMs - b.ms) / 60000);
+        var remMin = Math.max(0, Math.round((b.wakeMs - nowMs) / 60000));
+        $('sBank').className = 'sub warm-late';
+        $('sBank').textContent = 'Late by ' + pastM + 'm \u00b7 ' + fmtDur(remMin) + ' sleep \u00b7 Wake ' + b.wakeHhmm;
+      }
+      $('sOutBtn').textContent = 'Lights out';
+    }
+
+    var orbCls = 'orb big';
+    if (breathing) {
+      orbCls += ' breathe';
+      $('sCue').textContent = (Math.floor((nowMs - breathStart) / 4000) % 2 === 0) ? 'In (4s)' : 'Out (4s)';
+    } else {
+      $('sCue').textContent = 'Tap orb to dim';
+    }
+    $('sOrb').className = orbCls;
+    $('bToggle').className = 'pill' + (breathing ? ' on' : '');
+    $('nToggle').className = 'pill' + (noteOpen ? ' on' : '');
+    $('nDrawer').className = 'drawer' + (noteOpen ? ' on' : '');
+  }
+
+  function renderDone() {
+    var b = bedInfo();
+    var st = S.hist[b.key];
+    if (b.isOff || st === 'off') {
+      $('dTitle').textContent = 'Night shift';
+      $('dSub').textContent = 'Streak protected (' + calcStreak(b) + ')';
+    } else if (st === 'ok') {
+      $('dTitle').textContent = 'On time';
+      var sk = calcStreak(b);
+      $('dSub').textContent = 'Streak: ' + sk + (sk === 1 ? ' night' : ' nights');
+    } else {
+      var diff = Math.max(0, Math.round((Date.now() - b.ms) / 60000));
+      $('dTitle').textContent = 'Late by ' + diff + 'm';
+      $('dSub').textContent = 'Rest well. Tomorrow is a new start.';
+    }
+
+    if (fadeEndMs > 0 && activeSound !== 'off') {
+      var remSec = Math.max(0, Math.ceil((fadeEndMs - Date.now()) / 1000));
+      $('dFade').textContent = 'Sound fading out (' + fmtCd(remSec) + ')';
+      $('dStopSnd').style.display = '';
+    } else {
+      $('dFade').textContent = 'Good night.';
+      $('dStopSnd').style.display = 'none';
+    }
+  }
+
+  function enterSanctuary() {
+    var b = bedInfo();
+    fadeEndMs = 0;
+    fadeTotalMs = 0;
+    unlockAudio();
+    chime();
+    if (S.snd !== 'off') { startSound(S.snd); }
+    renderSoundSeg();
+    renderTags(b);
+    renderSanc();
+    show('sanc');
+  }
+
+  function finishNight() {
+    var b = bedInfo();
+    if (b.isOff) {
+      S.hist[b.key] = 'off';
+    } else if (!S.hist[b.key]) {
+      var diff = Math.round((Date.now() - b.ms) / 60000);
+      var ok = diff <= 15;
+      S.hist[b.key] = ok ? 'ok' : 'late';
+      S.lastOut = b.key;
+      S.onTime = ok;
+      if (ok) { S.last = b.key; }
+      S.streak = calcStreak(b);
+    }
+    save();
+    beginFadeOut();
+    renderDone();
     show('done');
   }
 
-  function tick() {
-    var b = bedInfo(), now = Date.now(), left = (b.ms - now) / 60000;
-    if (view === 'home') {
-      if (S.lastOut !== b.key) {
-        if (armed && left <= 30) { chime(); startRun(); return; }
-        var toStart = Math.round((b.ms - 30 * 60000 - now) / 1000);
-        $('hCd').textContent = left > 30 ? 'Wind-down in ' + fmtCd(toStart) : 'Wind-down time';
-      }
-    } else if (view === 'run') {
-      var idx = autoIdx(left);
-      if (manual > idx) { idx = manual; }
-      if (idx !== shown) { shown = idx; renderStep(); if (shown > 0 || left < 30) { chime(); } }
-      var sec = Math.round((b.ms - now) / 1000);
-      $('rCd').textContent = sec >= 0 ? 'Bedtime in ' + fmtCd(sec) : 'Past bedtime by ' + fmtCd(-sec);
-      var lbl = $('bLbl');
-      if (lbl) { lbl.textContent = (Math.floor((now - breathStart) / 4000) % 2 === 0) ? 'In' : 'Out'; }
+  function renderSettings() {
+    var h = '';
+    for (var i = 0; i < ORDER.length; i++) {
+      var wd = ORDER[i];
+      var isOff = !!S.off[wd];
+      h += '<div class="row">' +
+        '<span class="dname">' + DAYN[wd].substring(0, 3) + '</span>' +
+        '<input type="time" id="bt' + wd + '" value="' + S.bt[wd] + '"' + (isOff ? ' disabled' : '') + '>' +
+        '<button type="button" class="offbtn' + (isOff ? ' on' : '') + '" id="off' + wd + '">Off</button>' +
+      '</div>';
+    }
+    $('sRows').innerHTML = h;
+    for (var j = 0; j < ORDER.length; j++) {
+      (function (wd) {
+        $('off' + wd).onclick = function () {
+          var btn = $('off' + wd);
+          var inp = $('bt' + wd);
+          var on = btn.className.indexOf(' on') !== -1;
+          if (on) {
+            btn.className = 'offbtn';
+            inp.disabled = false;
+          } else {
+            btn.className = 'offbtn on';
+            inp.disabled = true;
+          }
+        };
+      })(ORDER[j]);
     }
   }
 
+  // Event bindings
   $('hBtn').onclick = function () {
-    unlock();
+    enterSanctuary();
+  };
+
+  $('hArmBtn').onclick = function () {
+    unlockAudio();
+    chime();
+    armed = true;
+    armFired = false;
     var b = bedInfo();
-    if ((b.ms - Date.now()) / 60000 <= 30) { chime(); startRun(); }
-    else { armed = true; chime(); renderHome(); toast('Chime at ' + pad(new Date(b.ms - 30 * 60000).getHours()) + ':' + pad(new Date(b.ms - 30 * 60000).getMinutes()) + '. Keep this page open.'); }
+    var t30 = new Date(b.ms - 30 * 60000);
+    renderHome();
+    toast('Chime armed for ' + pad(t30.getHours()) + ':' + pad(t30.getMinutes()) + '. Keep page open.');
   };
-  $('rBtn').onclick = function () {
-    unlock();
-    if (STEPS[shown].k === 'out') { finish(); return; }
-    manual = shown + 1;
-    tick();
+
+  $('sancBack').onclick = function () {
+    stopSound();
+    renderHome();
+    show('home');
   };
+
+  $('sOrb').onclick = function () {
+    dimLevel = (dimLevel + 1) % 3;
+    renderSanc();
+    show('sanc');
+  };
+
+  $('sndBrown').onclick = function () {
+    S.snd = 'brown'; save();
+    startSound('brown');
+    renderSoundSeg();
+  };
+  $('sndRain').onclick = function () {
+    S.snd = 'rain'; save();
+    startSound('rain');
+    renderSoundSeg();
+  };
+  $('sndOff').onclick = function () {
+    S.snd = 'off'; save();
+    stopSound();
+    renderSoundSeg();
+  };
+
+  $('volDn').onclick = function () {
+    S.vol = Math.max(0.1, Math.round((S.vol - 0.1) * 10) / 10);
+    save();
+    applyVolume();
+  };
+  $('volUp').onclick = function () {
+    S.vol = Math.min(1.0, Math.round((S.vol + 0.1) * 10) / 10);
+    save();
+    applyVolume();
+  };
+
+  $('bToggle').onclick = function () {
+    breathing = !breathing;
+    if (breathing) { breathStart = Date.now(); }
+    renderSanc();
+  };
+
+  $('nToggle').onclick = function () {
+    noteOpen = !noteOpen;
+    renderSanc();
+  };
+
+  $('nInput').oninput = function () {
+    var b = bedInfo();
+    noteFor(b).one = $('nInput').value;
+    save();
+  };
+
+  $('sOutBtn').onclick = function () {
+    finishNight();
+  };
+
+  $('dStopSnd').onclick = function () {
+    stopSound();
+    renderDone();
+  };
+
+  $('dBack').onclick = function () {
+    stopSound();
+    renderHome();
+    show('home');
+  };
+
   $('gearBtn').onclick = function () {
-    var h = '';
-    for (var i = 0; i < ORDER.length; i++) {
-      h += '<div class="row"><span>' + DAYN[ORDER[i]].substring(0, 3) + '</span><input type="time" id="bt' + ORDER[i] + '" value="' + S.bt[ORDER[i]] + '"></div>';
-    }
-    $('sRows').innerHTML = h;
+    renderSettings();
     show('set');
   };
+
   $('sSave').onclick = function () {
     for (var i = 0; i < 7; i++) {
       var v = $('bt' + i).value;
       if (/^\d\d:\d\d$/.test(v)) { S.bt[i] = v; }
+      S.off[i] = $('off' + i).className.indexOf(' on') !== -1;
     }
-    save(); renderHome(); show('home'); toast('Saved');
+    save();
+    renderHome();
+    show('home');
+    toast('Saved');
   };
-  $('sBack').onclick = function () { renderHome(); show('home'); };
 
-  // Import from QR/link: #bt=2300,2300,2230,2300,2300,2330,2330  (Mon..Sun)
-  var m = /bt=([0-9,]+)/.exec(location.hash || '');
+  $('sBack').onclick = function () {
+    renderHome();
+    show('home');
+  };
+
+  // Import from QR/link: #bt=2300,2300,2230,2300,off,2330,2330  (Mon..Sun)
+  var m = /bt=([0-9a-zA-Z,]+)/.exec(location.hash || '');
   if (m) {
     var arr = m[1].split(',');
     if (arr.length === 7) {
+      var changed = false;
       for (var i = 0; i < 7; i++) {
-        if (/^\d{4}$/.test(arr[i])) { S.bt[ORDER[i]] = arr[i].substring(0, 2) + ':' + arr[i].substring(2); }
+        var val = arr[i];
+        var wd = ORDER[i];
+        if (/^off$/i.test(val)) {
+          S.off[wd] = true;
+          changed = true;
+        } else if (/^\d{4}$/.test(val)) {
+          S.bt[wd] = val.substring(0, 2) + ':' + val.substring(2);
+          S.off[wd] = false;
+          changed = true;
+        }
       }
-      save();
-      try { history.replaceState(null, '', location.pathname); } catch (e) {}
-      setTimeout(function () { toast('Bedtimes imported'); }, 300);
+      if (changed) {
+        save();
+        try { history.replaceState(null, '', location.pathname); } catch (e) {}
+        setTimeout(function () { toast('Bedtimes imported'); }, 300);
+      }
     }
   }
 
   renderHome();
-  var b0 = bedInfo();
-  if (S.started === b0.key && S.lastOut !== b0.key && (b0.ms - Date.now()) / 60000 <= 30) { startRun(); } else { show('home'); }
-  setInterval(function () { if (view === 'home') { renderHome(); } tick(); }, 1000);
+  show('home');
+
+  setInterval(function () {
+    var b = bedInfo();
+    var leftMin = (b.ms - Date.now()) / 60000;
+    if (armed && !armFired && !b.isOff && !S.hist[b.key] && leftMin <= 30) {
+      armFired = true;
+      armed = false;
+      chime();
+      toast('Wind-down time \u2014 tap Take to bed');
+    }
+    tickFade();
+    if (view === 'home') { renderHome(); }
+    else if (view === 'sanc') { renderSanc(); }
+    else if (view === 'done') { renderDone(); }
+  }, 1000);
 })();
 </script>
 </body>
