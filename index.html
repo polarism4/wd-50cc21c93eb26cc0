@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Wind-down</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b0d12;color:#e8e6e1;font-family:-apple-system,Helvetica,Arial,sans-serif}
+.v{display:none;min-height:100%;padding:24px 20px;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative}
+.v.on{display:-webkit-flex;display:flex}
+.big{font-size:72px;font-weight:300;letter-spacing:1px;margin:0}
+.mid{font-size:34px;font-weight:400;margin:8px 0}
+.sub{font-size:17px;color:#8d93a3;margin:6px 0}
+.btn{margin-top:28px;width:100%;max-width:340px;padding:20px;border:0;border-radius:16px;background:#3b6fd4;color:#fff;font-size:22px;font-weight:500}
+.btn.ghost{background:#1a1e29;color:#c9cdd8}
+.btn:disabled{opacity:.5}
+.gear{position:absolute;top:14px;right:16px;background:none;border:0;color:#6b7183;font-size:28px;padding:8px}
+.inp{width:100%;max-width:340px;margin-top:10px;padding:14px;border-radius:12px;border:1px solid #2a3040;background:#141824;color:#e8e6e1;font-size:18px}
+.dots{position:absolute;top:22px;left:0;right:0;font-size:14px;color:#6b7183}
+.cd{font-size:20px;color:#8d93a3;margin-top:18px;font-variant-numeric:tabular-nums}
+.circle{width:160px;height:160px;border-radius:80px;background:#27407a;margin:24px auto 8px;-webkit-animation:br 8s ease-in-out infinite;animation:br 8s ease-in-out infinite}
+@-webkit-keyframes br{0%,100%{-webkit-transform:scale(.55)}50%{-webkit-transform:scale(1)}}
+@keyframes br{0%,100%{transform:scale(.55)}50%{transform:scale(1)}}
+.row{display:-webkit-flex;display:flex;width:100%;max-width:340px;align-items:center;justify-content:space-between;margin:6px 0;font-size:18px}
+.row input{width:130px;padding:10px;border-radius:10px;border:1px solid #2a3040;background:#141824;color:#e8e6e1;font-size:18px}
+#toast{position:fixed;bottom:24px;left:0;right:0;text-align:center;color:#8dd6a0;font-size:16px}
+</style>
+</head>
+<body>
+
+<div id="home" class="v">
+  <button class="gear" id="gearBtn" aria-label="Settings">&#9881;</button>
+  <p class="sub" id="hDay"></p>
+  <p class="big" id="hBed"></p>
+  <p class="sub">bedtime tonight</p>
+  <p class="cd" id="hCd"></p>
+  <button class="btn" id="hBtn"></button>
+  <p class="sub" id="hStreak"></p>
+</div>
+
+<div id="run" class="v">
+  <div class="dots" id="rDots"></div>
+  <p class="mid" id="rName"></p>
+  <p class="sub" id="rHint"></p>
+  <div id="rBody"></div>
+  <p class="cd" id="rCd"></p>
+  <button class="btn" id="rBtn">Done</button>
+</div>
+
+<div id="done" class="v">
+  <p class="mid" id="dTitle"></p>
+  <p class="sub" id="dSub"></p>
+  <p class="sub">Good night.</p>
+</div>
+
+<div id="set" class="v">
+  <p class="mid">Bedtimes</p>
+  <div id="sRows"></div>
+  <button class="btn" id="sSave">Save</button>
+  <button class="btn ghost" id="sBack">Back</button>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function () {
+  var KEY = 'wd1';
+  var DAYN = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var ORDER = [1,2,3,4,5,6,0];
+  var STEPS = [
+    {t:30, n:'Tomorrow top 3', h:'Write the 3 things that matter. Then let them go.', k:'top3'},
+    {t:25, n:'One good thing', h:'What went well today?', k:'good'},
+    {t:20, n:'Phone out, DND on', h:'Charge it outside the bedroom.'},
+    {t:15, n:'Lights low, sleep sound', h:'Dim the room. Start the sound.'},
+    {t:10, n:'Breathe 5 min', h:'In 4 seconds, out 4 seconds.', k:'breath'},
+    {t:5,  n:'Get into bed', h:'Nothing left to do tonight.'},
+    {t:0,  n:'Lights out', h:'Tap when the light is off.', k:'out'}
+  ];
+
+  function $(id) { return document.getElementById(id); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  var S;
+  function load() {
+    var d = {bt: ['23:00','23:00','23:00','23:00','23:00','23:00','23:00'], streak: 0, last: '', lastOut: '', onTime: false, started: '', notes: {}};
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var p = JSON.parse(raw);
+        for (var k in d) { if (p[k] !== undefined) { d[k] = p[k]; } }
+      }
+    } catch (e) {}
+    return d;
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  S = load();
+
+  function dateKey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function bedInfo() {
+    var base = new Date(Date.now() - 4 * 3600000);
+    var wd = base.getDay();
+    var parts = (S.bt[wd] || '23:00').split(':');
+    var ms = new Date(base.getFullYear(), base.getMonth(), base.getDate(), parseInt(parts[0], 10), parseInt(parts[1], 10), 0).getTime();
+    var prev = new Date(base.getFullYear(), base.getMonth(), base.getDate() - 1);
+    return {key: dateKey(base), prevKey: dateKey(prev), wd: wd, ms: ms, hhmm: pad(parseInt(parts[0], 10)) + ':' + pad(parseInt(parts[1], 10))};
+  }
+  function fmtCd(sec) {
+    if (sec < 0) { sec = 0; }
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    return (h > 0 ? h + ':' + pad(m) : m) + ':' + pad(s);
+  }
+  function shownStreak(b) { return (S.last === b.key || S.last === b.prevKey) ? S.streak : 0; }
+
+  var view = 'home', armed = false, manual = 0, shown = -1, ctx = null, breathStart = 0;
+
+  function show(v) {
+    var ids = ['home','run','done','set'];
+    for (var i = 0; i < ids.length; i++) { $(ids[i]).className = 'v' + (ids[i] === v ? ' on' : ''); }
+    view = v;
+  }
+  function toast(t) { $('toast').textContent = t; setTimeout(function () { $('toast').textContent = ''; }, 3000); }
+
+  function unlock() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!ctx && AC) { ctx = new AC(); }
+      if (ctx && ctx.resume) { ctx.resume(); }
+    } catch (e) {}
+  }
+  function chime() {
+    try {
+      if (!ctx) { return; }
+      var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+      o.type = 'sine'; o.frequency.value = 528;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.4, t + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t); o.stop(t + 1.7);
+    } catch (e) {}
+  }
+
+  function renderHome() {
+    var b = bedInfo();
+    $('hDay').textContent = DAYN[b.wd];
+    $('hBed').textContent = b.hhmm;
+    var left = (b.ms - Date.now()) / 60000;
+    var btn = $('hBtn');
+    btn.disabled = false;
+    if (S.lastOut === b.key) {
+      $('hCd').textContent = 'Done tonight';
+      btn.style.display = 'none';
+    } else {
+      btn.style.display = '';
+      if (left <= 30) { btn.textContent = 'Start now'; }
+      else if (armed) { btn.textContent = 'Armed'; btn.disabled = true; }
+      else { btn.textContent = 'Arm for tonight'; }
+    }
+    var st = shownStreak(b);
+    $('hStreak').textContent = st > 0 ? 'Streak: ' + st + (st === 1 ? ' night' : ' nights') : 'No streak yet';
+  }
+
+  function startRun() {
+    var b = bedInfo();
+    S.started = b.key; save();
+    manual = 0; shown = -1;
+    show('run');
+    tick();
+  }
+
+  function autoIdx(left) {
+    var idx = 0;
+    for (var i = 0; i < STEPS.length; i++) { if (left <= STEPS[i].t) { idx = i; } }
+    return idx;
+  }
+
+  function note(b) {
+    if (!S.notes[b.key]) { S.notes[b.key] = {top3: ['','',''], good: ''}; }
+    return S.notes[b.key];
+  }
+
+  function renderStep() {
+    var s = STEPS[shown], b = bedInfo(), body = $('rBody'), dots = '';
+    for (var i = 0; i < STEPS.length; i++) { dots += (i === shown ? '\u25CF ' : '\u25CB '); }
+    $('rDots').textContent = dots;
+    $('rName').textContent = s.n;
+    $('rHint').textContent = s.h;
+    body.innerHTML = '';
+    var nt = note(b), i2;
+    if (s.k === 'top3') {
+      for (i2 = 0; i2 < 3; i2++) {
+        (function (j) {
+          var el = document.createElement('input');
+          el.className = 'inp'; el.type = 'text'; el.placeholder = (j + 1) + '.';
+          el.value = nt.top3[j] || '';
+          el.oninput = function () { nt.top3[j] = el.value; save(); };
+          body.appendChild(el);
+        })(i2);
+      }
+    } else if (s.k === 'good') {
+      var g = document.createElement('input');
+      g.className = 'inp'; g.type = 'text'; g.placeholder = 'One good thing';
+      g.value = nt.good || '';
+      g.oninput = function () { nt.good = g.value; save(); };
+      body.appendChild(g);
+    } else if (s.k === 'breath') {
+      breathStart = Date.now();
+      body.innerHTML = '<div class="circle"></div><p class="sub" id="bLbl">In</p>';
+    }
+    $('rBtn').textContent = s.k === 'out' ? 'Lights out' : 'Done';
+  }
+
+  function finish() {
+    var b = bedInfo();
+    var diff = Math.round((Date.now() - b.ms) / 60000);
+    var ok = diff <= 15;
+    if (ok) {
+      S.streak = (S.last === b.prevKey) ? S.streak + 1 : 1;
+      S.last = b.key;
+    } else {
+      S.streak = 0;
+    }
+    S.lastOut = b.key; S.onTime = ok; save();
+    $('dTitle').textContent = ok ? 'On time' : 'Late by ' + diff + ' min';
+    $('dSub').textContent = ok ? 'Streak: ' + S.streak + (S.streak === 1 ? ' night' : ' nights') : 'Streak reset. Tomorrow is a new start.';
+    show('done');
+  }
+
+  function tick() {
+    var b = bedInfo(), now = Date.now(), left = (b.ms - now) / 60000;
+    if (view === 'home') {
+      if (S.lastOut !== b.key) {
+        if (armed && left <= 30) { chime(); startRun(); return; }
+        var toStart = Math.round((b.ms - 30 * 60000 - now) / 1000);
+        $('hCd').textContent = left > 30 ? 'Wind-down in ' + fmtCd(toStart) : 'Wind-down time';
+      }
+    } else if (view === 'run') {
+      var idx = autoIdx(left);
+      if (manual > idx) { idx = manual; }
+      if (idx !== shown) { shown = idx; renderStep(); if (shown > 0 || left < 30) { chime(); } }
+      var sec = Math.round((b.ms - now) / 1000);
+      $('rCd').textContent = sec >= 0 ? 'Bedtime in ' + fmtCd(sec) : 'Past bedtime by ' + fmtCd(-sec);
+      var lbl = $('bLbl');
+      if (lbl) { lbl.textContent = (Math.floor((now - breathStart) / 4000) % 2 === 0) ? 'In' : 'Out'; }
+    }
+  }
+
+  $('hBtn').onclick = function () {
+    unlock();
+    var b = bedInfo();
+    if ((b.ms - Date.now()) / 60000 <= 30) { chime(); startRun(); }
+    else { armed = true; chime(); renderHome(); toast('Chime at ' + pad(new Date(b.ms - 30 * 60000).getHours()) + ':' + pad(new Date(b.ms - 30 * 60000).getMinutes()) + '. Keep this page open.'); }
+  };
+  $('rBtn').onclick = function () {
+    unlock();
+    if (STEPS[shown].k === 'out') { finish(); return; }
+    manual = shown + 1;
+    tick();
+  };
+  $('gearBtn').onclick = function () {
+    var h = '';
+    for (var i = 0; i < ORDER.length; i++) {
+      h += '<div class="row"><span>' + DAYN[ORDER[i]].substring(0, 3) + '</span><input type="time" id="bt' + ORDER[i] + '" value="' + S.bt[ORDER[i]] + '"></div>';
+    }
+    $('sRows').innerHTML = h;
+    show('set');
+  };
+  $('sSave').onclick = function () {
+    for (var i = 0; i < 7; i++) {
+      var v = $('bt' + i).value;
+      if (/^\d\d:\d\d$/.test(v)) { S.bt[i] = v; }
+    }
+    save(); renderHome(); show('home'); toast('Saved');
+  };
+  $('sBack').onclick = function () { renderHome(); show('home'); };
+
+  // Import from QR/link: #bt=2300,2300,2230,2300,2300,2330,2330  (Mon..Sun)
+  var m = /bt=([0-9,]+)/.exec(location.hash || '');
+  if (m) {
+    var arr = m[1].split(',');
+    if (arr.length === 7) {
+      for (var i = 0; i < 7; i++) {
+        if (/^\d{4}$/.test(arr[i])) { S.bt[ORDER[i]] = arr[i].substring(0, 2) + ':' + arr[i].substring(2); }
+      }
+      save();
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+      setTimeout(function () { toast('Bedtimes imported'); }, 300);
+    }
+  }
+
+  renderHome();
+  var b0 = bedInfo();
+  if (S.started === b0.key && S.lastOut !== b0.key && (b0.ms - Date.now()) / 60000 <= 30) { startRun(); } else { show('home'); }
+  setInterval(function () { if (view === 'home') { renderHome(); } tick(); }, 1000);
+})();
+</script>
+</body>
+</html>
